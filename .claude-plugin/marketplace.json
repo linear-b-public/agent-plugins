@@ -1,0 +1,22 @@
+{
+  "name": "linearb-ai",
+  "metadata": {
+    "description": "LinearB plugins for AI coding agents: engineering context from LinearB, right inside your agent."
+  },
+  "owner": {
+    "name": "LinearB",
+    "email": "support@linearb.io"
+  },
+  "plugins": [
+    {
+      "name": "agentic-advisor",
+      "description": "LinearB Agentic Advisor: before writing code, grades how fragile the target is from LinearB health signals + local git history and reports whether it Reduced, Kept or Raised effort against the model's current level — lean on calm repos, defensive on fragile ones.",
+      "author": {
+        "name": "LinearB",
+        "email": "support@linearb.io"
+      },
+      "source": "./plugins/agentic-advisor",
+      "category": "engineering"
+    }
+  ]
+}
