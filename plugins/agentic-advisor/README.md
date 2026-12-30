@@ -82,8 +82,9 @@ Works as in Claude Code, with `source: copilot`. The contributor is git's email.
 Kiro's marketplace can't carry hooks, so a script installs the skill and its hooks into `~/.kiro`:
 
 ```
-git clone https://github.com/linear-b-public/agent-plugins.git
-agent-plugins/plugins/agentic-advisor/kiro/install.sh --token
+dir=$(mktemp -d)
+git clone https://github.com/linear-b-public/agent-plugins.git "$dir" &&
+"$dir/plugins/agentic-advisor/kiro/install.sh" --token
 ```
 
 Then:
@@ -99,9 +100,10 @@ Then:
 | `--always-allow` | Adds allow rules for the skill and its own commands (its settings check, `git-facts.sh`, the verdict line) to `~/.kiro/settings/permissions.yaml`. Your other rules stay as they are. |
 | `--uninstall` | Removes the scripts, skill, hooks, saved key, mode and those allow rules. |
 
-- **Update:** `git -C agent-plugins pull`, then run the script again. The saved key and mode stay.
-- **Saved key:** `~/.kiro/agentic-advisor/kiro/token`, readable only by you. A `LINEARB_API_TOKEN` in Kiro's shell wins over it. To enter a different key: `LINEARB_API_TOKEN= install.sh --token`.
-- **Roll out to everyone:** have Jamf, Kandji or Intune run the same command as each logged-in developer (not as root), with `LINEARB_API_TOKEN` set and `--observability --token`. Kiro's Enterprise Management can't ship hooks.
+- **Update:** run the same commands again. The saved key and mode stay.
+- **Saved key:** `~/.kiro/agentic-advisor/kiro/token`, readable only by you. A `LINEARB_API_TOKEN` in Kiro's shell wins over it. To enter a different key: `LINEARB_API_TOKEN= ~/.kiro/agentic-advisor/kiro/install.sh --token`.
+- **Uninstall:** `~/.kiro/agentic-advisor/kiro/install.sh --uninstall`.
+- **Roll out to everyone:** have Jamf, Kandji or Intune run the same commands as each logged-in developer (not as root), with `LINEARB_API_TOKEN` set and `--observability --token`. Kiro's Enterprise Management can't ship hooks.
 
 Everything works as in Claude Code, with `source: kiro`. The contributor is the signed-in Kiro account (`kiro-cli whoami`), else git's email. Not on Kiro: token counts, context size and compactions (Kiro records credits), and the verdict as a notice.
 
