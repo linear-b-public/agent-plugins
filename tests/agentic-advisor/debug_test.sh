@@ -162,6 +162,27 @@ check "python3 missing: the trigger prints nothing and exits 0" test "$rc:$out" 
 nopython report
 check "python3 missing: the report hook logs why" has "$H" "skip: python3 is missing or failed, the hooks are off"
 
+# A session that starts without a prerequisite says so, in the field each tool reads; it never fails.
+PREREQS="$ROOT/plugins/agentic-advisor/hooks/prereqs.sh"
+prereqs() { out="$(PATH="$1" "$NOPY/bash" "$PREREQS" "${@:2}" 2>&1 </dev/null)"; rc=$?; }
+says() { [ "$rc" -eq 0 ] && jq -e "$1" <<<"$out" >/dev/null; }
+prereqs "$NOPY"
+check "prerequisites: Claude Code shows everything missing" says '.systemMessage | contains("Missing: Python 3.9 or newer (as python3), git, curl.")'
+prereqs "$NOPY" copilot
+check "prerequisites: Copilot's agent is asked to say it" says '.additionalContext | contains("telling the user") and contains("Python 3.9")'
+OLDPY="$W/oldpython"; mkdir -p "$OLDPY"
+printf '#!/bin/sh\nexit 1\n' > "$OLDPY/python3"; chmod +x "$OLDPY/python3"   # as the version check exits on 3.8
+prereqs "$OLDPY:$PATH"
+check "prerequisites: an old Python alone is named" says '.systemMessage | contains("Missing: Python 3.9 or newer (as python3). ")'
+LINEARB_AGENTIC_ADVISOR_ENABLED=false prereqs "$NOPY"
+check "prerequisites: silent when the plugin is turned off" test "$rc:$out" = 0:
+prereqs "$PATH"
+check "prerequisites: silent when nothing is missing" test "$rc:$out" = 0:
+for f in hooks/hooks.json adapters/copilot/hooks.json; do
+  out="$(jq '.hooks.SessionStart[0].hooks[0]' "$ROOT/plugins/agentic-advisor/$f")"; rc=$?
+  check "prerequisites: checked at session start in $f" says '(.command // .bash) | contains("/hooks/prereqs.sh")'
+done
+
 # The trigger logs its nudges too (ticket key only, never the prompt).
 H="$W/trig"; mkdir -p "$H"
 printf '{"hook_event_name":"UserPromptSubmit","session_id":"t1","cwd":"%s","prompt":"fix ABC-12 secret-words"}' "$REPO" \

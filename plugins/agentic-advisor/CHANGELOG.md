@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.23.0] - 2026-12-31
+
+### Added
+
+- Claude Code and GitHub Copilot: a session that starts without Python 3.9+, `git` or `curl` says what's missing and how to fix it. Claude Code shows it as a notice; in Copilot the agent tells you. It never blocks your work.
+
 ## [1.22.3] - 2026-12-30
 
 ### Changed
