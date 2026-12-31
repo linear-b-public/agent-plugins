@@ -1,5 +1,17 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "bash": "\"${PLUGIN_ROOT}\"/hooks/prereqs.sh copilot || true",
+            "powershell": "exit 0",
+            "timeoutSec": 10
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [
