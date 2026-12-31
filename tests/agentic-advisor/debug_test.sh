@@ -171,16 +171,24 @@ check "prerequisites: Claude Code shows everything missing" says '.systemMessage
 prereqs "$NOPY" copilot
 check "prerequisites: Copilot's agent is asked to say it" says '.additionalContext | contains("telling the user") and contains("Python 3.9")'
 OLDPY="$W/oldpython"; mkdir -p "$OLDPY"
-printf '#!/bin/sh\nexit 1\n' > "$OLDPY/python3"; chmod +x "$OLDPY/python3"   # as the version check exits on 3.8
-prereqs "$OLDPY:$PATH"
-check "prerequisites: an old Python alone is named" says '.systemMessage | contains("Missing: Python 3.9 or newer (as python3). ")'
+python_is() {   # a python3 that says it's another version, and runs the hook's own check
+  # shellcheck disable=SC2016  # $2 is the stub's own
+  printf '#!/bin/sh\nexec "%s" -c "import sys; sys.version_info = (%s); exec(sys.argv[1])" "$2"\n' "$(command -v python3)" "$1" > "$OLDPY/python3"
+  chmod +x "$OLDPY/python3"
+}
+python_is "3, 8, 20"; prereqs "$OLDPY:$PATH"
+check "prerequisites: Python 3.8 alone is named" says '.systemMessage | contains("Missing: Python 3.9 or newer (as python3). ")'
+python_is "3, 9, 0"; prereqs "$OLDPY:$PATH"
+check "prerequisites: Python 3.9 is enough" test "$rc:$out" = 0:
+rm "$OLDPY/python3"; printf '#!/bin/sh\nexit 1\n' > "$OLDPY/git"; chmod +x "$OLDPY/git"; prereqs "$OLDPY:$PATH"
+check "prerequisites: a git that can't run is named" says '.systemMessage | contains("Missing: git. ")'
 LINEARB_AGENTIC_ADVISOR_ENABLED=false prereqs "$NOPY"
 check "prerequisites: silent when the plugin is turned off" test "$rc:$out" = 0:
 prereqs "$PATH"
 check "prerequisites: silent when nothing is missing" test "$rc:$out" = 0:
-for f in hooks/hooks.json adapters/copilot/hooks.json; do
-  out="$(jq '.hooks.SessionStart[0].hooks[0]' "$ROOT/plugins/agentic-advisor/$f")"; rc=$?
-  check "prerequisites: checked at session start in $f" says '(.command // .bash) | contains("/hooks/prereqs.sh")'
+for f in "hooks/hooks.json /hooks/prereqs.sh" "adapters/copilot/hooks.json /hooks/prereqs.sh copilot "; do
+  out="$(jq '.hooks.SessionStart[0].hooks[0]' "$ROOT/plugins/agentic-advisor/${f%% *}")"; rc=$?
+  check "prerequisites: checked at session start in ${f%% *}" says "(.command // .bash) | contains(\"${f#* }\")"
 done
 
 # The trigger logs its nudges too (ticket key only, never the prompt).
