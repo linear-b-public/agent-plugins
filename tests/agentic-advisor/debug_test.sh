@@ -182,7 +182,7 @@ python_is "3, 9, 0"; prereqs "$OLDPY:$PATH"
 check "prerequisites: Python 3.9 is enough" test "$rc:$out" = 0:
 rm "$OLDPY/python3"; printf '#!/bin/sh\nexit 1\n' > "$OLDPY/git"; chmod +x "$OLDPY/git"; prereqs "$OLDPY:$PATH"
 check "prerequisites: a git that can't run is named" says '.systemMessage | contains("Missing: git. ")'
-LINEARB_AGENTIC_ADVISOR_ENABLED=false prereqs "$NOPY"
+LINEARB_AGENTIC_ADVISOR_ENABLED=fAlSe prereqs "$NOPY"
 check "prerequisites: silent when the plugin is turned off" test "$rc:$out" = 0:
 prereqs "$PATH"
 check "prerequisites: silent when nothing is missing" test "$rc:$out" = 0:

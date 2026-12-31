@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SessionStart: says what this machine lacks, since the hooks can't without Python. prereqs.sh [copilot]. Always exits 0.
-case "${LINEARB_AGENTIC_ADVISOR_ENABLED:-1}" in 0|[Ff]alse|FALSE|[Oo]ff|OFF|[Nn]o|NO) exit 0 ;; esac
+case "${LINEARB_AGENTIC_ADVISOR_ENABLED:-1}" in 0|[Ff][Aa][Ll][Ss][Ee]|[Oo][Ff][Ff]|[Nn][Oo]) exit 0 ;; esac
 missing=""
 python3 -EsBc 'import sys; sys.exit(sys.version_info < (3, 9))' >/dev/null 2>&1 || missing="Python 3.9 or newer (as python3)"
 for cmd in git curl; do   # run, not looked up: a Mac without the developer tools has a git that only fails
